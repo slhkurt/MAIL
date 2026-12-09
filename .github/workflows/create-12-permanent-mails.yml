@@ -1,0 +1,115 @@
+name: 12 Kalıcı E-posta Kaydı Oluştur
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_email:
+        description: "Temel e-posta adresi (ör. kullanici@example.com)"
+        required: true
+        type: string
+      prefix:
+        description: "Adres ön eki"
+        required: false
+        default: "kutu"
+        type: string
+      mode:
+        description: "Adres oluşturma yöntemi"
+        required: false
+        default: "plus_alias"
+        type: choice
+        options:
+          - plus_alias
+          - domain_template
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 12-kalici-mail-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Test et, 12 kayıt üret ve sakla
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Birim testlerini çalıştır
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Kod derleme kontrolü
+        run: python3 -m compileall -q scripts tests
+
+      - name: 12 adres kaydını üret
+        env:
+          TEMEL_EPOSTA: ${{ inputs.base_email }}
+          ADRES_ON_EKI: ${{ inputs.prefix }}
+          OLUSTURMA_MODU: ${{ inputs.mode }}
+        run: |
+          python3 scripts/generate_12_mails.py \
+            --base-email "$TEMEL_EPOSTA" \
+            --prefix "$ADRES_ON_EKI" \
+            --mode "$OLUSTURMA_MODU" \
+            --out-dir data
+
+      - name: Çalıştırma özetini oluştur
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          records = json.loads(Path("data/kalici_mailler_12.json").read_text(encoding="utf-8"))
+          if len(records) != 12:
+              raise SystemExit("HATA: Özet için tam 12 kayıt bekleniyordu.")
+
+          def md_code(value):
+              return str(value).replace("`", "&#96;").replace("|", "&#124;")
+
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
+              out.write("# 12 Kalıcı E-posta Adres Kaydı\n\n")
+              out.write("> Bu çıktı adres kayıtlarıdır; harici posta kutusu veya hesap oluşturmaz.\n\n")
+              out.write("| Slot | Adres | Durum | Kalıcı kayıt | Oluşturulma (UTC) |\n")
+              out.write("|---:|---|---|---|---|\n")
+              for row in records:
+                  out.write(
+                      f"| {row['slot_code']} | `{md_code(row['email'])}` | "
+                      f"{row['status']} | Evet | {md_code(row['created_at'])} |\n"
+                  )
+              out.write("\n## Tek blok kopyalama listesi\n\n```text\n")
+              out.write(Path("data/kalici_mailler_12.txt").read_text(encoding="utf-8"))
+              out.write("```\n")
+          PY
+
+      - name: Çıktıları artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalici-mailler-12
+          path: |
+            data/kalici_mailler_12.json
+            data/kalici_mailler_12.csv
+            data/kalici_mailler_12.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Kayıt dosyalarını depoya gönder
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain -- data/)" ]; then
+            git add data/kalici_mailler_12.json \
+              data/kalici_mailler_12.csv \
+              data/kalici_mailler_12.txt
+            git commit -m "12 kalıcı e-posta kaydını güncelle"
+            git push
+          else
+            echo "data/ altında gönderilecek yeni bir değişiklik yok."
+          fi
