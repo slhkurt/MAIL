@@ -76,12 +76,25 @@ def load_existing_records(json_path: Path) -> list[dict[str, Any]]:
 
     if not isinstance(data, list):
         raise ValueError("Mevcut JSON dosyasının kök verisi bir liste olmalıdır.")
-    return [
-        item for item in data
-        if isinstance(item, dict)
-        and isinstance(item.get("slot"), int)
-        and 1 <= item["slot"] <= MAX_SLOTS
-    ]
+    if len(data) != MAX_SLOTS:
+        raise ValueError(f"Mevcut JSON tam {MAX_SLOTS} kayıt içermelidir.")
+    slots: set[int] = set()
+    for item in data:
+        if not isinstance(item, dict):
+            raise ValueError("Mevcut JSON içindeki her kayıt bir nesne olmalıdır.")
+        slot = item.get("slot")
+        if isinstance(slot, bool) or not isinstance(slot, int) or not 1 <= slot <= MAX_SLOTS:
+            raise ValueError("Mevcut JSON içinde geçersiz slot numarası bulundu.")
+        if slot in slots:
+            raise ValueError("Mevcut JSON içinde yinelenen slot numarası bulundu.")
+        slots.add(slot)
+        if not isinstance(item.get("email"), str) or not item["email"]:
+            raise ValueError("Mevcut JSON içinde e-posta adresi eksik veya geçersiz.")
+        if not isinstance(item.get("created_at"), str) or not item["created_at"]:
+            raise ValueError("Mevcut JSON içinde created_at alanı eksik veya geçersiz.")
+    if slots != set(range(1, MAX_SLOTS + 1)):
+        raise ValueError("Mevcut JSON slotları 1'den 12'ye eksiksiz olmalıdır.")
+    return data
 
 
 def build_twelve_permanent_addresses(
