@@ -51,10 +51,11 @@ Bu proje GitHub Actions üzerinden tek çalıştırmada **tam 12 adres kaydı** 
 1. Depoda **Actions** sekmesini açın.
 2. **12 Kalıcı E-posta Kaydı Oluştur** workflow'unu seçin.
 3. **Run workflow** düğmesine basın.
-4. `base_email` alanına temel adresi girin (ör. `kullanici@example.com`).
-5. `prefix` alanını girin veya varsayılan `kutu` değerini kullanın.
-6. `mode` alanında `plus_alias` veya `domain_template` seçin.
-7. **Run workflow** ile başlatın.
+4. Güvenli kullanım için `Settings > Secrets and variables > Actions > New repository secret` yolundan `BASE_EMAIL` adlı secret oluşturup temel adresi bu alana kaydedin. Workflow formundaki `base_email` alanını boş bırakın.
+5. Secret kullanmayacaksanız, yalnızca depo Private olduktan sonra `base_email` alanına adres girin.
+6. `prefix` alanını girin veya varsayılan `kutu` değerini kullanın.
+7. `mode` alanında `plus_alias` veya `domain_template` seçin.
+8. **Run workflow** ile başlatın.
 
 ### Modların örneği
 
@@ -122,6 +123,6 @@ git push origin HEAD
 - Geçersiz e-posta, ön ek veya mod Türkçe hata mesajı ve sıfırdan farklı çıkış kodu üretir.
 - Plus alias biçiminde üretilen yerel bölümün 64 karakter sınırı da denetlenir.
 - Dosya sistemi hataları yakalanır ve sıfırdan farklı kodla bildirilir.
-- Workflow, gerçek adres ve çıktıların herkese açılmasını önlemek için yalnızca Private depoda çalışır; herkese açık depoda üretim adımını durdurur. Girdi ayrıca Actions loglarında maskelenir.
+- Workflow yalnızca Private depoda üretim yapar; herkese açık depoda üretim adımını durdurur. En güvenli kullanım `BASE_EMAIL` Actions secret'ıdır. Workflow formuna yazılan normal input, secret değildir; public depoda gerçek adres girmeyin. Adres loglarda ayrıca maskelenir.
 - Private depo kullanılsa bile depoya erişimi olan kişiler üretilen adres kayıtlarını görebilir. Erişim izinlerini sınırlayın.
 - Araç e-posta göndermez, gelen kutusunu kontrol etmez, hesap doğrulamaz ve adresin teslimat alabileceğini kanıtlamaz.
