@@ -105,7 +105,7 @@ jobs:
           PY
 
       - name: Çıktıları artifact olarak yükle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kalici-mailler-12
           path: |
