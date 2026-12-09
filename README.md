@@ -39,9 +39,10 @@ Bu proje GitHub Actions üzerinden tek çalıştırmada **tam 12 adres kaydı** 
 ## GitHub kurulumu
 
 1. Dosyaları GitHub deposunun kök dizinine ekleyin.
-2. `Settings > Actions > General > Workflow permissions` bölümünde `Read and write permissions` seçeneğini etkinleştirin.
-3. Kurum/depo politikalarının `GITHUB_TOKEN` yazma iznini engellemediğini doğrulayın.
-4. Değişiklikleri varsayılan dala gönderin.
+2. **Gerçek adres kullanmadan önce depoyu Private yapın.** Workflow, herkese açık depoda çalışmayı güvenlik nedeniyle reddeder. E-posta girdisi ve üretilen kayıtlar kişisel veri içerebilir.
+3. `Settings > Actions > General > Workflow permissions` bölümünde `Read and write permissions` seçeneğini etkinleştirin.
+4. Kurum/depo politikalarının `GITHUB_TOKEN` yazma iznini engellemediğini doğrulayın.
+5. Değişiklikleri varsayılan dala gönderin.
 
 Üretim workflow'u `contents: write` izni ister. Python kalite workflow'u yalnızca `contents: read` kullanır.
 
@@ -121,5 +122,6 @@ git push origin HEAD
 - Geçersiz e-posta, ön ek veya mod Türkçe hata mesajı ve sıfırdan farklı çıkış kodu üretir.
 - Plus alias biçiminde üretilen yerel bölümün 64 karakter sınırı da denetlenir.
 - Dosya sistemi hataları yakalanır ve sıfırdan farklı kodla bildirilir.
-- E-posta girdisi workflow özeti ve depodaki çıktı dosyalarında görünebilir. Herkese açık depolarda kişisel adres kullanmadan önce görünürlüğü değerlendirin.
+- Workflow, gerçek adres ve çıktıların herkese açılmasını önlemek için yalnızca Private depoda çalışır; herkese açık depoda üretim adımını durdurur. Girdi ayrıca Actions loglarında maskelenir.
+- Private depo kullanılsa bile depoya erişimi olan kişiler üretilen adres kayıtlarını görebilir. Erişim izinlerini sınırlayın.
 - Araç e-posta göndermez, gelen kutusunu kontrol etmez, hesap doğrulamaz ve adresin teslimat alabileceğini kanıtlamaz.
