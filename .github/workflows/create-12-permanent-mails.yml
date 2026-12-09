@@ -39,12 +39,12 @@ jobs:
 
       - name: Temel adresi loglardan maskele
         env:
-          TEMEL_EPOSTA: \${{ inputs.base_email }}
+          TEMEL_EPOSTA: ${{ inputs.base_email }}
         run: echo "::add-mask::$TEMEL_EPOSTA"
 
       - name: Depo gizlilik kontrolü
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           visibility="$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.visibility')"
           if [ "$visibility" != "private" ]; then
