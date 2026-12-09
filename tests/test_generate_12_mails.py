@@ -10,6 +10,7 @@ from scripts.generate_12_mails import (
     MAX_SLOTS,
     build_twelve_permanent_addresses,
     main,
+    load_existing_records,
     validate_base_email,
     validate_prefix,
     write_outputs,
@@ -85,6 +86,27 @@ class KaliciMailUreticiTestleri(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             with self.assertRaises(ValueError):
                 write_outputs([], Path(temp_dir))
+
+    def test_yazici_siralanmamis_slotlari_reddeder(self):
+        records = build_twelve_permanent_addresses("ornek@example.com")
+        records[0], records[1] = records[1], records[0]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with self.assertRaises(ValueError):
+                write_outputs(records, Path(temp_dir))
+
+    def test_bozuk_mevcut_json_kokunu_reddeder(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "kalici_mailler_12.json"
+            path.write_text('{"yanlis": true}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_existing_records(path)
+
+    def test_bozuk_mevcut_json_syntaxini_reddeder(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "kalici_mailler_12.json"
+            path.write_text('[bozuk json', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_existing_records(path)
 
 
 if __name__ == "__main__":
