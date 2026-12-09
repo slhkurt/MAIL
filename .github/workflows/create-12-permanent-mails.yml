@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       base_email:
-        description: "Temel e-posta adresi (ör. kullanici@example.com)"
-        required: true
+        description: "Opsiyonel. Tercihen Actions secret BASE_EMAIL kullanın; public depoda gerçek adres girmeyin."
+        required: false
         type: string
       prefix:
         description: "Adres ön eki"
@@ -39,8 +39,17 @@ jobs:
 
       - name: Temel adresi loglardan maskele
         env:
-          TEMEL_EPOSTA: ${{ inputs.base_email }}
+          TEMEL_EPOSTA: ${{ secrets.BASE_EMAIL || inputs.base_email }}
         run: echo "::add-mask::$TEMEL_EPOSTA"
+
+      - name: Temel adres girdisini doğrula
+        env:
+          TEMEL_EPOSTA: ${{ secrets.BASE_EMAIL || inputs.base_email }}
+        run: |
+          if [ -z "$TEMEL_EPOSTA" ]; then
+            echo "::error::BASE_EMAIL Actions secret tanımlanmalı veya workflow input alanı doldurulmalı."
+            exit 1
+          fi
 
       - name: Depo gizlilik kontrolü
         env:
@@ -65,7 +74,7 @@ jobs:
 
       - name: 12 adres kaydını üret
         env:
-          TEMEL_EPOSTA: ${{ inputs.base_email }}
+          TEMEL_EPOSTA: ${{ secrets.BASE_EMAIL || inputs.base_email }}
           ADRES_ON_EKI: ${{ inputs.prefix }}
           OLUSTURMA_MODU: ${{ inputs.mode }}
         run: |
