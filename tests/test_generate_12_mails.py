@@ -108,6 +108,40 @@ class KaliciMailUreticiTestleri(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_existing_records(path)
 
+    def test_eksik_mevcut_kayitlari_reddeder(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "kalici_mailler_12.json"
+            path.write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_existing_records(path)
+
+    def test_tekrarlanan_slotlari_olan_mevcut_kayitlari_reddeder(self):
+        records = build_twelve_permanent_addresses("ornek@example.com")
+        records[1]["slot"] = records[0]["slot"]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "kalici_mailler_12.json"
+            path.write_text(json.dumps(records), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_existing_records(path)
+
+    def test_mevcut_kayitta_eposta_eksikse_reddeder(self):
+        records = build_twelve_permanent_addresses("ornek@example.com")
+        records[0]["email"] = ""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "kalici_mailler_12.json"
+            path.write_text(json.dumps(records), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_existing_records(path)
+
+    def test_mevcut_kayitta_bool_slot_reddedilir(self):
+        records = build_twelve_permanent_addresses("ornek@example.com")
+        records[0]["slot"] = True
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "kalici_mailler_12.json"
+            path.write_text(json.dumps(records), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_existing_records(path)
+
 
 if __name__ == "__main__":
     unittest.main()
