@@ -29,7 +29,7 @@ Bu proje GitHub Actions üzerinden tek çalıştırmada **tam 12 adres kaydı** 
 │   └── generate_12_mails.py
 ├── tests/
 │   └── test_generate_12_mails.py
-├── data/                         # İlk üretimde oluşur
+├── data/                         # Üretim çıktıları (ilk çalıştırmada oluşur)
 │   ├── kalici_mailler_12.json
 │   ├── kalici_mailler_12.csv
 │   └── kalici_mailler_12.txt
@@ -106,7 +106,7 @@ python3 scripts/generate_12_mails.py \
 python3 -m unittest discover -s tests -v
 ```
 
-Testler; 12 kayıt sınırını, iki üretim modunu, idempotensiyi, giriş doğrulamasını, çıkış kodlarını ve üç dosyanın içeriğini denetler. GitHub Actions ayrıca Python 3.12/3.13 kalite workflow'unda testleri ve derleme kontrolünü çalıştırır.
+Testler; 12 kayıt sınırını, iki üretim modunu, idempotensiyi, giriş doğrulamasını, çıkış kodlarını, üç dosyanın içeriğini ve mevcut JSON kayıt bütünlüğünü denetler. GitHub Actions ayrıca Python 3.12/3.13 kalite workflow'unda testleri ve derleme kontrolünü çalıştırır.
 
 ## GitHub'a gönderme
 
