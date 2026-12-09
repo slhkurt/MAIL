@@ -29,11 +29,13 @@ Bu proje GitHub Actions üzerinden tek çalıştırmada **tam 12 adres kaydı** 
 │   └── generate_12_mails.py
 ├── tests/
 │   └── test_generate_12_mails.py
-├── data/                         # Üretim çıktıları (ilk çalıştırmada oluşur)
-│   ├── kalici_mailler_12.json
-│   ├── kalici_mailler_12.csv
-│   └── kalici_mailler_12.txt
-└── README.md
+├── data/
+│   └── .gitkeep
+├── .gitignore
+├── README.md
+└── SECURITY.md
+
+Ek otomasyon: `.github/dependabot.yml` (GitHub Actions bağımlılık güncellemeleri).
 ```
 
 ## GitHub kurulumu
